@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -13,9 +14,10 @@ import { toast } from "sonner";
 
 type CustomerQuickAddDialogProps = {
   onCreated?: (id: string) => void;
+  triggerClassName?: string;
 };
 
-export function CustomerQuickAddDialog({ onCreated }: CustomerQuickAddDialogProps) {
+export function CustomerQuickAddDialog({ onCreated, triggerClassName }: CustomerQuickAddDialogProps) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const form = useForm<CustomerInput>({
@@ -55,7 +57,7 @@ export function CustomerQuickAddDialog({ onCreated }: CustomerQuickAddDialogProp
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" className="w-full md:w-auto">
+        <Button type="button" variant="outline" className={cn("w-full md:w-auto", triggerClassName)}>
           <Plus className="mr-2 h-4 w-4" />
           Quick Add Customer
         </Button>
