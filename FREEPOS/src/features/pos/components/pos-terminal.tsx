@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { formatCurrency } from "@/lib/utils";
 import { usePosStore } from "@/store/pos-store";
 import type { ProductItem } from "@/types/product";
-import { Delete, GripVertical, Minus, Plus, Search, Trash2 } from "lucide-react";
+import { Barcode, Banknote, CreditCard, Delete, GripVertical, Minus, Plus, Search, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -131,6 +131,7 @@ export function PosTerminal({ products, customers }: PosTerminalProps) {
   const router = useRouter();
   const terminalRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
+  const [barcodeInput, setBarcodeInput] = useState("");
   const [paidAmountInput, setPaidAmountInput] = useState("0");
   const [submitting, setSubmitting] = useState(false);
   const [layoutMode, setLayoutMode] = useState<LayoutMode>("balanced");
@@ -266,6 +267,46 @@ export function PosTerminal({ products, customers }: PosTerminalProps) {
   const applyPreset = (mode: Exclude<LayoutMode, "custom">) => {
     setLayoutMode(mode);
     setPanelWidths(LAYOUT_PRESETS[mode]);
+  };
+
+  const addProductToCart = (product: ProductItem) => {
+    addItem({
+      productId: product._id,
+      name: product.name,
+      partNumber: product.partNumber,
+      unitPrice: product.sellPrice,
+      stockQty: product.stockQty,
+    });
+  };
+
+  const submitBarcode = () => {
+    const code = barcodeInput.trim().toLowerCase();
+    if (!code) {
+      return;
+    }
+
+    const product = products.find(
+      (item) => item.barcode.toLowerCase() === code || item.partNumber.toLowerCase() === code || item.name.toLowerCase() === code
+    );
+
+    if (!product) {
+      toast.error("No product found for barcode or part number");
+      return;
+    }
+
+    addProductToCart(product);
+    setBarcodeInput("");
+    toast.success(`${product.name} added`);
+  };
+
+  const setExactCash = () => {
+    setPaymentMethod("CASH");
+    setPaidAmountInput(grandTotal.toFixed(2));
+  };
+
+  const setCardPayment = () => {
+    setPaymentMethod("CARD");
+    setPaidAmountInput(grandTotal.toFixed(2));
   };
 
   const beginResize = (handle: ResizeHandle, clientX: number) => {
@@ -440,20 +481,33 @@ export function PosTerminal({ products, customers }: PosTerminalProps) {
                 />
               </div>
 
+              <div className="flex gap-3">
+                <div className="relative flex-1">
+                  <Barcode className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Scan barcode or enter part number"
+                    className="h-14 rounded-2xl pl-12 text-base"
+                    value={barcodeInput}
+                    onChange={(event) => setBarcodeInput(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        submitBarcode();
+                      }
+                    }}
+                  />
+                </div>
+                <Button type="button" className="h-14 rounded-2xl px-5" onClick={submitBarcode}>
+                  Add
+                </Button>
+              </div>
+
               <div className="flex-1 space-y-3 overflow-y-auto pr-2">
                 {filteredProducts.map((product) => (
                   <button
                     key={product._id}
                     type="button"
-                    onClick={() =>
-                      addItem({
-                        productId: product._id,
-                        name: product.name,
-                        partNumber: product.partNumber,
-                        unitPrice: product.sellPrice,
-                        stockQty: product.stockQty,
-                      })
-                    }
+                    onClick={() => addProductToCart(product)}
                     className="w-full touch-manipulation rounded-2xl border border-border/80 bg-card px-4 py-4 text-left shadow-sm transition hover:border-primary/35 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/15 active:scale-[0.995]"
                   >
                     <div className="flex items-start gap-4">
@@ -642,6 +696,17 @@ export function PosTerminal({ products, customers }: PosTerminalProps) {
                     ]}
                   />
                 </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <Button type="button" variant="outline" className="h-14 rounded-2xl text-base font-semibold" onClick={setExactCash} disabled={!items.length}>
+                    <Banknote className="mr-2 h-5 w-5" />
+                    Exact Cash
+                  </Button>
+                  <Button type="button" variant="outline" className="h-14 rounded-2xl text-base font-semibold" onClick={setCardPayment} disabled={!items.length}>
+                    <CreditCard className="mr-2 h-5 w-5" />
+                    Card Paid
+                  </Button>
+                </div>
               </div>
 
               <Separator />
@@ -682,6 +747,19 @@ export function PosTerminal({ products, customers }: PosTerminalProps) {
                   }}
                   className="h-20 rounded-3xl px-5 text-right text-[2rem] font-bold"
                 />
+                <div className="grid grid-cols-4 gap-2">
+                  {[500, 1000, 2000, 5000].map((amount) => (
+                    <Button
+                      key={amount}
+                      type="button"
+                      variant="outline"
+                      className="h-12 rounded-xl text-base font-semibold"
+                      onClick={() => setPaidAmountInput(String(paidAmount + amount))}
+                    >
+                      +{amount}
+                    </Button>
+                  ))}
+                </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">

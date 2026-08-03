@@ -56,3 +56,31 @@ export async function createSupplier(payload: SupplierInput) {
   const supplier = await SupplierModel.create(payload);
   return supplier.toObject();
 }
+
+export async function updateCustomer(id: string, payload: CustomerInput) {
+  if (!isMongoConfigured) return { _id: id, ...payload };
+
+  await connectToDatabase();
+  return CustomerModel.findByIdAndUpdate(id, payload, { new: true }).lean();
+}
+
+export async function deleteCustomer(id: string) {
+  if (!isMongoConfigured) return;
+
+  await connectToDatabase();
+  await CustomerModel.findByIdAndDelete(id);
+}
+
+export async function updateSupplier(id: string, payload: SupplierInput) {
+  if (!isMongoConfigured) return { _id: id, ...payload };
+
+  await connectToDatabase();
+  return SupplierModel.findByIdAndUpdate(id, payload, { new: true }).lean();
+}
+
+export async function deleteSupplier(id: string) {
+  if (!isMongoConfigured) return;
+
+  await connectToDatabase();
+  await SupplierModel.findByIdAndDelete(id);
+}

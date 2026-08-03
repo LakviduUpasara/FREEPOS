@@ -1,7 +1,6 @@
-import { DataTable } from "@/components/shared/data-table";
 import { PageHeader } from "@/components/shared/page-header";
-import { StatusBadge } from "@/components/shared/status-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MasterDataManager, renderStatus } from "@/features/master-data/components/master-data-manager";
 import { requireCurrentUser } from "@/lib/session";
 import { getBrands } from "@/services/master-data.service";
 
@@ -17,14 +16,20 @@ export default async function BrandsPage() {
           <CardTitle>Brand Master List</CardTitle>
         </CardHeader>
         <CardContent>
-          <DataTable
+          <MasterDataManager
+            kind="brands"
+            title="Brand"
+            fields={[
+              { key: "name", label: "Brand Name", required: true },
+              { key: "country", label: "Country" },
+              { key: "status", label: "Status", type: "select" },
+            ]}
             columns={[
               { key: "name", title: "Brand", render: (row) => <span className="font-medium">{row.name}</span> },
               { key: "country", title: "Country", render: (row) => row.country || "-" },
-              { key: "status", title: "Status", render: (row) => <StatusBadge status={row.status || "ACTIVE"} /> },
+              { key: "status", title: "Status", render: renderStatus },
             ]}
-            data={brands as any[]}
-            rowKey={(row) => String((row as any)._id)}
+            rows={brands as any[]}
           />
         </CardContent>
       </Card>

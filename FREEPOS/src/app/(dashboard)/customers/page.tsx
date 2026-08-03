@@ -1,6 +1,6 @@
-import { DataTable } from "@/components/shared/data-table";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { MasterDataManager } from "@/features/master-data/components/master-data-manager";
 import { requireCurrentUser } from "@/lib/session";
 import { getCustomers } from "@/services/master-data.service";
 
@@ -16,16 +16,22 @@ export default async function CustomersPage() {
           <CardTitle>Customer Registry</CardTitle>
         </CardHeader>
         <CardContent>
-          <DataTable
+          <MasterDataManager
+            kind="customers"
+            title="Customer"
+            fields={[
+              { key: "name", label: "Customer Name", required: true },
+              { key: "phone", label: "Phone", required: true },
+              { key: "address", label: "Address", type: "textarea" },
+              { key: "vehicleInfo", label: "Vehicle Info" },
+            ]}
             columns={[
               { key: "name", title: "Name", render: (row) => <span className="font-medium">{row.name}</span> },
               { key: "phone", title: "Phone", render: (row) => row.phone },
               { key: "address", title: "Address", render: (row) => row.address || "-" },
               { key: "vehicle", title: "Vehicle", render: (row) => row.vehicleInfo || "-" },
             ]}
-            data={customers as any[]}
-            rowKey={(row) => String((row as any)._id)}
-            emptyMessage="No customers found."
+            rows={customers as any[]}
           />
         </CardContent>
       </Card>
