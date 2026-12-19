@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { MaintenanceView } from "@/components/shared/maintenance-view";
 import { Toaster } from "@/components/ui/sonner";
+import { isMaintenanceModeEnabled, MAINTENANCE_CONFIG } from "@/config/maintenance";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,16 +16,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Spare Parts POS System",
-  description: "Production-ready Spare Parts Shop POS and Inventory Management Platform",
-};
+export function generateMetadata(): Metadata {
+  if (isMaintenanceModeEnabled()) {
+    return {
+      title: `${MAINTENANCE_CONFIG.badge} | ${MAINTENANCE_CONFIG.appName}`,
+      description: MAINTENANCE_CONFIG.message,
+    };
+  }
+
+  return {
+    title: "Spare Parts POS System",
+    description: "Production-ready Spare Parts Shop POS and Inventory Management Platform",
+  };
+}
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const maintenanceEnabled = isMaintenanceModeEnabled();
+
   return (
     <html
       lang="en"
@@ -32,7 +45,7 @@ export default function RootLayout({
     >
       <body className="min-h-full font-sans">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
-          {children}
+          {maintenanceEnabled ? <MaintenanceView /> : children}
           <Toaster position="top-right" richColors />
         </ThemeProvider>
       </body>

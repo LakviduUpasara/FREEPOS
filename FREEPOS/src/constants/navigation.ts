@@ -24,6 +24,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const DASHBOARD_ROUTE = "/dashboard";
 export const LOGIN_ROUTE = "/login";
 export const FORBIDDEN_ROUTE = "/forbidden";
+export const MAINTENANCE_ROUTE = "/maintenance";
 
 export const ROLE_ROUTE_ACCESS: Record<UserRole, string[]> = {
   SUPER_ADMIN: [

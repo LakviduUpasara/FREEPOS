@@ -1,9 +1,14 @@
+import { isMaintenanceModeEnabled } from "@/config/maintenance";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { getCurrentUser } from "@/lib/session";
 import { Wrench } from "lucide-react";
 import { redirect } from "next/navigation";
 
 export default async function LoginPage() {
+  if (isMaintenanceModeEnabled()) {
+    return null;
+  }
+
   const user = await getCurrentUser();
   if (user) {
     redirect("/dashboard");

@@ -1,9 +1,10 @@
-import { FORBIDDEN_ROUTE, LOGIN_ROUTE } from "@/constants/navigation";
+import { isMaintenanceModeEnabled } from "@/config/maintenance";
+import { FORBIDDEN_ROUTE, LOGIN_ROUTE, MAINTENANCE_ROUTE } from "@/constants/navigation";
 import { getAuthCookieName, verifyAuthToken } from "@/lib/auth";
 import { canAccessRoute } from "@/lib/permissions";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_ROUTES = [LOGIN_ROUTE, FORBIDDEN_ROUTE];
+const PUBLIC_ROUTES = [LOGIN_ROUTE, FORBIDDEN_ROUTE, MAINTENANCE_ROUTE];
 
 function isPublicRoute(pathname: string) {
   return PUBLIC_ROUTES.some((route) => pathname === route || pathname.startsWith(`${route}/`));
@@ -11,6 +12,21 @@ function isPublicRoute(pathname: string) {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  if (isMaintenanceModeEnabled()) {
+    if (pathname.startsWith("/api")) {
+      return NextResponse.json(
+        { message: "System is currently under maintenance." },
+        { status: 503 }
+      );
+    }
+
+    if (pathname !== MAINTENANCE_ROUTE) {
+      return NextResponse.rewrite(new URL(MAINTENANCE_ROUTE, req.url));
+    }
+
+    return NextResponse.next();
+  }
 
   if (pathname.startsWith("/api")) {
     return NextResponse.next();
